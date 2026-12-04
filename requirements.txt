@@ -1,0 +1,4 @@
+ollama==0.6.3
+pyfiglet==1.0.4
+pyperclip==1.11.0
+rich==15.0.0
