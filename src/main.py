@@ -2,19 +2,18 @@ import random
 import re
 
 import pyperclip
-from pyfiglet import Figlet
 from rich.console import Console
-from rich.panel import Panel
 from rich.prompt import Confirm, Prompt
 
-from logic import analyze, generate
+from logic import RULES_MAP, analyze, generate
+from output import print_analysis, print_banner
 
 console = Console()
 
-TOKEN_PATTERN = re.compile(r"^NAVI-(EN|RU)-([1-5]{4}-[1-5]{4}-[1-5]{4})$")
+TOKEN_PATTERN = re.compile(r"NAVI-(EN|RU)-([1-5]{4})-([1-5]{4})-([1-5]{4})")
 LEVELS = ["1", "2", "3", "4", "5"]
 
-TRAITS = {
+TRAIT_DESCRIPTIONS = {
     "warmth": "empathy and emotional involvement",
     "sharpness": "degree of sarcasm and irony",
     "chaos": "non-linear thinking and associative leaps",
@@ -44,36 +43,19 @@ def copy_to_clipboard(text: str, what: str) -> None:
     console.print(f"[bold green]{what} copied to clipboard![/]")
 
 
-def print_banner() -> None:
-    console.clear()
-    header = Figlet(font="ansi_shadow", width=100).renderText("NAVI SOULGEN")
-    start_text = (
-        f"\n[bold green]{header}[/]\n"
-        "digital personality (LLM prompt) generator built with [bold cyan]Python[/]\n"
-        "creates a unique token that defines an exact personality (244M+ combinations)\n"
-        "[bold magenta]personality parts:[/]\n"
-        f"[dim]{'─' * 42}[/]\n"
-        "- [bold green]SOUL[/]       personality, tone, and attitude\n"
-        "- [bold green]SPEECH[/]     delivery style and phrasing\n"
-        "- [bold green]MIND[/]       logic, reasoning, and initiative\n"
-    )
-    console.print(
-        Panel(start_text, title="NAVI SOULGEN v1.0", border_style="bold green")
-    )
-
-
 def handle_inspect() -> None:
     token = Prompt.ask("[bold green]enter token[/]").strip().upper()
-    match = TOKEN_PATTERN.match(token)
+    match = TOKEN_PATTERN.fullmatch(token)
     if not match:
         console.print(
-            "[bold red]Invalid token! Expected: NAVI-(EN/RU)-XXXX-XXXX-XXXX[/]"
+            "[bold red]invalid token. expected: NAVI-(EN/RU)-XXXX-XXXX-XXXX "
+            "(digits 1–5)[/]"
         )
         return
 
-    lang, numbers = match.groups()
-    soul, speech, mind = map(tuple, numbers.split("-"))
-    prompt = generate(soul, speech, mind, lang.lower())
+    language, soul, speech, mind = match.groups()
+    lang = language.lower()
+    prompt = generate(soul, speech, mind, lang)
 
     choice = Prompt.ask(
         "[bold green]select an option[/]",
@@ -87,46 +69,38 @@ def handle_inspect() -> None:
 
     model = Prompt.ask("[bold green]model[/]", default="qwen3.5:4b")
     with console.status("[bold green]analyzing personality...[/]", spinner="aesthetic"):
-        result = analyze(model, lang.lower(), prompt)
-
-    labels = (
-        ("vibe", "strength", "weakness")
-        if lang == "EN"
-        else ("вайб", "сильная сторона", "слабая сторона")
-    )
-    result_text = (
-        f"\n• [bold green]{labels[0]}:[/] {result['vibe']}"
-        f"\n• [bold green]{labels[1]}:[/] {result['strength']}"
-        f"\n• [bold green]{labels[2]}:[/] {result['weakness']}\n"
-    )
-    console.print(
-        Panel(result_text, title=result["archetype"], border_style="bold green")
-    )
+        result = analyze(model, lang, prompt)
+    print_analysis(console, result, lang)
 
     if Confirm.ask("[bold green]copy prompt to clipboard[/]"):
         copy_to_clipboard(prompt, "prompt")
 
 
 def handle_calibrate() -> None:
-    lang = Prompt.ask("[bold green]language[/]", choices=["EN", "RU"], default="EN")
+    language = Prompt.ask("[bold green]language[/]", choices=["EN", "RU"], default="EN")
+    lang = language.lower()
     is_random = Confirm.ask("[bold green]random token generation[/]", default=False)
-
-    if is_random:
-        vals = random.choices(LEVELS, k=12)
-    else:
+    if not is_random:
         console.print(CALIBRATION_HELP)
-        vals = [
-            Prompt.ask(
-                f"[bold green]{name} ({desc})[/]",
-                choices=LEVELS,
-                default="3",
-            )
-            for name, desc in TRAITS.items()
-        ]
 
-    soul, speech, mind = tuple(vals[:4]), tuple(vals[4:8]), tuple(vals[8:])
-    token = f"NAVI-{lang}-{''.join(soul)}-{''.join(speech)}-{''.join(mind)}"
-    prompt = generate(soul, speech, mind, lang.lower())
+    groups = []
+    for rules in RULES_MAP[lang]:
+        if is_random:
+            levels = random.choices(LEVELS, k=len(rules))
+        else:
+            levels = []
+            for trait in rules:
+                description = TRAIT_DESCRIPTIONS[trait]
+                level = Prompt.ask(
+                    f"[bold green]{trait} ({description})[/]",
+                    choices=LEVELS,
+                    default="3",
+                )
+                levels.append(level)
+        groups.append("".join(levels))
+
+    soul, speech, mind = groups
+    token = f"NAVI-{language}-{soul}-{speech}-{mind}"
 
     console.print(f"[bold green]your token is:[/] {token}")
     clipboard = Prompt.ask(
@@ -134,13 +108,15 @@ def handle_calibrate() -> None:
         choices=["prompt", "token", "none"],
         default="prompt",
     )
-    if clipboard != "none":
-        target = prompt if clipboard == "prompt" else token
-        copy_to_clipboard(target, clipboard)
+    if clipboard == "prompt":
+        prompt = generate(soul, speech, mind, lang)
+        copy_to_clipboard(prompt, "prompt")
+    elif clipboard == "token":
+        copy_to_clipboard(token, "token")
 
 
 def main() -> None:
-    print_banner()
+    print_banner(console)
     actions = {
         "calibrate": handle_calibrate,
         "inspect": handle_inspect,
@@ -154,15 +130,17 @@ def main() -> None:
                 default="calibrate",
             )
             if action == "quit":
-                console.print("[red]Quit![/]")
+                console.print("[red]quit![/]")
                 break
             actions[action]()
 
+        except EOFError:
+            break
         except KeyboardInterrupt:
-            console.print("\n[bold red]Forcequit![/]")
+            console.print("\n[bold red]quit![/]")
             break
         except Exception as error:  # noqa: BLE001
-            console.print(f"[bold red]{error}[/]")
+            console.print(str(error), style="red", markup=False, highlight=False)
 
 
 if __name__ == "__main__":

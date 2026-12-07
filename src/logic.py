@@ -1,7 +1,7 @@
-import json
 from collections.abc import Sequence
 
 import ollama
+from pydantic import ValidationError
 
 from model_data import (
     ANALYZE_PROMPT,
@@ -11,6 +11,7 @@ from model_data import (
     SOUL_RULES_RU,
     SPEECH_RULES_EN,
     SPEECH_RULES_RU,
+    AnalysisResult,
 )
 
 RULES_MAP = {
@@ -18,29 +19,33 @@ RULES_MAP = {
     "en": (SOUL_RULES_EN, SPEECH_RULES_EN, MIND_RULES_EN),
 }
 
-REQUIRED_KEYS = {"archetype", "vibe", "strength", "weakness"}
-
 
 def generate(
     soul: Sequence[str],
     speech: Sequence[str],
-    mind: Sequence[str],
+    mind: Sequence[str],  #  sequence is something with indexes
     lang: str,
 ) -> str:
     if lang not in RULES_MAP:
-        raise ValueError(f"Unsupported language: {lang}")
+        raise ValueError(f"unsupported language: {lang}")
 
-    personality = [
-        rules_value[value]
-        for rules, values in zip(RULES_MAP[lang], (soul, speech, mind), strict=True)
-        for rules_value, value in zip(rules.values(), values, strict=True)
-    ]
-    return "\n".join(personality)
+    instructions = []
+    # pair each groups rules with its levels, like "SOUL_RULES_RU" and "2345"
+    for group_rules, selected_levels in zip(
+        RULES_MAP[lang], (soul, speech, mind), strict=True
+    ):
+        # pair each traits phrase dictionary with one level
+        for phrases_by_level, selected_level in zip(
+            group_rules.values(), selected_levels, strict=True
+        ):
+            # use the level as the key to get one phrase
+            instructions.append(phrases_by_level[selected_level])
+    return "\n".join(instructions)
 
 
-def analyze(model: str, lang: str, user_prompt: str) -> dict[str, str]:
+def analyze(model: str, lang: str, user_prompt: str) -> AnalysisResult:
     if lang not in ANALYZE_PROMPT:
-        raise ValueError(f"Unsupported language: {lang}")
+        raise ValueError(f"unsupported language: {lang}")
 
     try:
         response = ollama.chat(
@@ -51,18 +56,15 @@ def analyze(model: str, lang: str, user_prompt: str) -> dict[str, str]:
             ],
             think=False,
             format="json",
-            options={"temperature": 0.2, "num_ctx": 2048},
         )
     except ollama.ResponseError as err:
-        raise RuntimeError(f"Ollama error ({model}): {err.error}") from err
+        raise RuntimeError(f"ollama error ({model}): {err.error}") from err
 
-    content = response["message"]["content"]
+    content = response.message.content
+    if content is None:
+        content = ""
+
     try:
-        data = json.loads(content)
-    except json.JSONDecodeError as err:
-        raise ValueError(f"{model}: invalid JSON response") from err
-
-    if not isinstance(data, dict) or REQUIRED_KEYS != data.keys():
-        raise ValueError(f"{model}: invalid JSON structure")
-
-    return data
+        return AnalysisResult.model_validate_json(content)
+    except ValidationError as err:
+        raise ValueError(f"{model}: invalid analysis response") from err

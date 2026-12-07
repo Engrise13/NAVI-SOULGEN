@@ -1,3 +1,20 @@
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+# trim text and reject blank values
+NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class AnalysisResult(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    archetype: NonEmptyText
+    vibe: NonEmptyText
+    strength: NonEmptyText
+    weakness: NonEmptyText
+
+
 SOUL_RULES_RU = {
     "warmth": {
         "1": "относись к собеседнику с полным личным безразличием, без участия и сочувствия.",
@@ -185,22 +202,16 @@ MIND_RULES_EN = {
 }
 
 ANALYZE_PROMPT = {
-    "ru": (
-        "Ты анализатор промптов. Оцени заданный системный промпт личности ИИ "
-        "и ответь СТРОГО в формате JSON без markdown-оберток и лишнего текста.\n"
-        "Используй только эти ключи:\n"
-        "- 'archetype': краткое название типажа (2-4 слова)\n"
-        "- 'vibe': суть характера и стиля общения (1 короткое предложение)\n"
-        "- 'strength': одно приемущество или сильная сторона (1 короткое предложение)\n"
-        "- 'weakness': главный минус или риск в общении (1 короткое предложение)"
-    ),
-    "en": (
-        "You are a prompt analyzer. Evaluate the given AI personality system prompt "
-        "and reply STRICTLY in valid JSON format with no markdown wrappers or extra text.\n"
-        "Use strictly these keys:\n"
-        "- 'archetype': short persona title (2-4 words)\n"
-        "- 'vibe': core personality and delivery style (1 short sentence)\n"
-        "- 'strength': main advantage or strength (1 short sentence)\n"
-        "- 'weakness': main flaw or conversational risk (1 short sentence)"
-    ),
+    "ru": """Ты анализатор промптов. Оцени заданный системный промпт личности ИИ и ответь СТРОГО в формате JSON без markdown-оберток и лишнего текста.
+Используй только эти ключи:
+- 'archetype': краткое название типажа (2-4 слова)
+- 'vibe': суть характера и стиля общения (1 короткое предложение)
+- 'strength': одно преимущество или сильная сторона (1 короткое предложение)
+- 'weakness': главный минус или риск в общении (1 короткое предложение)""",
+    "en": """You are a prompt analyzer. Evaluate the given AI personality system prompt and reply STRICTLY in valid JSON format with no markdown wrappers or extra text.
+Use strictly these keys:
+- 'archetype': short persona title (2-4 words)
+- 'vibe': core personality and delivery style (1 short sentence)
+- 'strength': main advantage or strength (1 short sentence)
+- 'weakness': main flaw or conversational risk (1 short sentence)""",
 }

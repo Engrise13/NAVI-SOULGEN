@@ -1,31 +1,35 @@
-# NAVI SOULGEN
+# navi soulgen
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Ollama-Local_LLM-000000?style=flat-square&logo=ollama&logoColor=white" alt="Ollama" />
-  <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="Rich" />
-  <img src="https://img.shields.io/badge/PyFiglet-ASCII-FF6F00?style=flat-square" alt="PyFiglet" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
+  <img src="https://img.shields.io/badge/Ollama-Local_LLM-000000?style=flat-square&logo=ollama&logoColor=white" alt="ollama" />
+  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
+  <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="rich" />
+  <img src="https://img.shields.io/badge/PyFiglet-ASCII-FF6F00?style=flat-square" alt="pyfiglet" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="license" />
 </p>
 
-A Python CLI that turns 12 personality traits into an English or Russian system prompt. Share a profile as a compact token like `NAVI-EN-3333-3333-3333` and use it to reconstruct the same prompt.
+a terminal tool that turns 12 personality traits into an english or russian system prompt. share a profile as a token like `NAVI-EN-3333-3333-3333` and use it to reconstruct the same prompt.
 
-![NAVI SOULGEN Showcase](showcase.png)
+![navi soulgen terminal interface](showcase.png)
 
-## Quick start
+## quick start
 
-Requires Python 3.10+.
+requires python 3.10+.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-- `calibrate` — Set the 12 traits manually or randomize them, then copy the prompt or token.
-- `inspect` — Paste a token to reconstruct the prompt or analyze the persona’s archetype, vibe, strength, and weakness.
+choose `calibrate` to set the traits manually or generate a random profile. choose `inspect` and paste a token to reconstruct its prompt or analyze the profile.
 
-For persona analysis, install and start [Ollama](https://ollama.com/) and pull the default model with `ollama pull qwen3.5:4b`.
+for persona analysis, install and start [ollama](https://ollama.com/) and download the default model with `ollama pull qwen3.5:4b`.
 
-## License
+## behavior
 
-MIT
+- creates tokens and reconstructs prompts without a running ollama server.
+- copies the prompt or token to the clipboard from `calibrate`. `inspect` can copy the reconstructed prompt.
+- validates the analysis with pydantic and displays the archetype, vibe, strength, and weakness with rich.
+
+[mit license](LICENSE)
