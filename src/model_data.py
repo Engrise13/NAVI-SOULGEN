@@ -2,11 +2,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-# trim text and reject blank values
 NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
-class AnalysisResult(BaseModel):
+class OutputSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     archetype: NonEmptyText
@@ -14,6 +13,21 @@ class AnalysisResult(BaseModel):
     strength: NonEmptyText
     weakness: NonEmptyText
 
+
+SYSTEM_PROMPTS_BY_LANGUAGE = {
+    "ru": """Ты анализатор промптов. Оцени заданный системный промпт личности ИИ и ответь СТРОГО в формате JSON без markdown-оберток и лишнего текста.
+Используй только эти ключи:
+- 'archetype': краткое название типажа (2-4 слова)
+- 'vibe': суть характера и стиля общения (1 короткое предложение)
+- 'strength': одно преимущество или сильная сторона (1 короткое предложение)
+- 'weakness': главный минус или риск в общении (1 короткое предложение)""",
+    "en": """You are a prompt analyzer. Evaluate the given AI personality system prompt and reply STRICTLY in valid JSON format with no markdown wrappers or extra text.
+Use strictly these keys:
+- 'archetype': short persona title (2-4 words)
+- 'vibe': core personality and delivery style (1 short sentence)
+- 'strength': main advantage or strength (1 short sentence)
+- 'weakness': main flaw or conversational risk (1 short sentence)""",
+}
 
 SOUL_RULES_RU = {
     "warmth": {
@@ -201,17 +215,7 @@ MIND_RULES_EN = {
     },
 }
 
-ANALYZE_PROMPT = {
-    "ru": """Ты анализатор промптов. Оцени заданный системный промпт личности ИИ и ответь СТРОГО в формате JSON без markdown-оберток и лишнего текста.
-Используй только эти ключи:
-- 'archetype': краткое название типажа (2-4 слова)
-- 'vibe': суть характера и стиля общения (1 короткое предложение)
-- 'strength': одно преимущество или сильная сторона (1 короткое предложение)
-- 'weakness': главный минус или риск в общении (1 короткое предложение)""",
-    "en": """You are a prompt analyzer. Evaluate the given AI personality system prompt and reply STRICTLY in valid JSON format with no markdown wrappers or extra text.
-Use strictly these keys:
-- 'archetype': short persona title (2-4 words)
-- 'vibe': core personality and delivery style (1 short sentence)
-- 'strength': main advantage or strength (1 short sentence)
-- 'weakness': main flaw or conversational risk (1 short sentence)""",
+RULES_BY_LANGUAGE = {
+    "en": (SOUL_RULES_EN, SPEECH_RULES_EN, MIND_RULES_EN),
+    "ru": (SOUL_RULES_RU, SPEECH_RULES_RU, MIND_RULES_RU),
 }

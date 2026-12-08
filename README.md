@@ -11,7 +11,7 @@
 
 a terminal tool that turns 12 personality traits into an english or russian system prompt. share a profile as a token like `NAVI-EN-3333-3333-3333` and use it to reconstruct the same prompt.
 
-![navi soulgen terminal interface](showcase.png)
+![NAVI SOULGEN terminal interface](showcase.png)
 
 ## quick start
 
@@ -22,14 +22,15 @@ python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-choose `calibrate` to set the traits manually or generate a random profile. choose `inspect` and paste a token to reconstruct its prompt or analyze the profile.
+- `calibrate` sets the traits manually or generates a random profile. choose whether to copy the token or its prompt.
+- `inspect` accepts an existing token. choose `prompt` to copy the reconstructed prompt or `analyze` to view the persona analysis.
 
-for persona analysis, install and start [ollama](https://ollama.com/) and download the default model with `ollama pull qwen3.5:4b`.
+for `analyze`, start [ollama](https://ollama.com/) and pull the default model with `ollama pull qwen3.5:4b`.
 
 ## behavior
 
-- creates tokens and reconstructs prompts without a running ollama server.
-- copies the prompt or token to the clipboard from `calibrate`. `inspect` can copy the reconstructed prompt.
-- validates the analysis with pydantic and displays the archetype, vibe, strength, and weakness with rich.
+- tokens use `EN` or `RU` and three groups of four trait levels, each from `1` to `5`.
+- token generation and prompt reconstruction run without ollama.
+- persona analysis uses ollama's JSON mode. pydantic validates the response, and rich displays the archetype, vibe, strength, and weakness.
 
-[mit license](LICENSE)
+[MIT license](LICENSE)

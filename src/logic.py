@@ -1,70 +1,76 @@
+import re
 from collections.abc import Sequence
 
 import ollama
 from pydantic import ValidationError
 
-from model_data import (
-    ANALYZE_PROMPT,
-    MIND_RULES_EN,
-    MIND_RULES_RU,
-    SOUL_RULES_EN,
-    SOUL_RULES_RU,
-    SPEECH_RULES_EN,
-    SPEECH_RULES_RU,
-    AnalysisResult,
-)
+from model_data import RULES_BY_LANGUAGE, SYSTEM_PROMPTS_BY_LANGUAGE, OutputSchema
 
-RULES_MAP = {
-    "ru": (SOUL_RULES_RU, SPEECH_RULES_RU, MIND_RULES_RU),
-    "en": (SOUL_RULES_EN, SPEECH_RULES_EN, MIND_RULES_EN),
-}
+TOKEN_PATTERN = re.compile(r"NAVI-([A-Z]{2})-([1-5]{4})-([1-5]{4})-([1-5]{4})")
+
+
+def parse_token(token: str) -> tuple[str, str, str, str] | None:
+    match = TOKEN_PATTERN.fullmatch(token.strip().upper())
+    if match is None:
+        return None
+
+    language_code, soul, speech, mind = match.groups()
+    language = language_code.lower()
+    if language not in RULES_BY_LANGUAGE:
+        return None
+
+    return language, soul, speech, mind
 
 
 def generate(
     soul: Sequence[str],
     speech: Sequence[str],
-    mind: Sequence[str],  #  sequence is something with indexes
-    lang: str,
+    mind: Sequence[str],
+    language: str,
 ) -> str:
-    if lang not in RULES_MAP:
-        raise ValueError(f"unsupported language: {lang}")
+    rule_groups = RULES_BY_LANGUAGE.get(language)
+    if rule_groups is None:
+        raise ValueError(f"unsupported language: {language}")
 
     instructions = []
-    # pair each groups rules with its levels, like "SOUL_RULES_RU" and "2345"
+    # each token group follows the order of traits in its rule dictionary
     for group_rules, selected_levels in zip(
-        RULES_MAP[lang], (soul, speech, mind), strict=True
+        rule_groups, (soul, speech, mind), strict=True
     ):
-        # pair each traits phrase dictionary with one level
         for phrases_by_level, selected_level in zip(
             group_rules.values(), selected_levels, strict=True
         ):
-            # use the level as the key to get one phrase
             instructions.append(phrases_by_level[selected_level])
     return "\n".join(instructions)
 
 
-def analyze(model: str, lang: str, user_prompt: str) -> AnalysisResult:
-    if lang not in ANALYZE_PROMPT:
-        raise ValueError(f"unsupported language: {lang}")
+def analyze(model_name: str, language: str, prompt_text: str) -> OutputSchema:
+    system_prompt = SYSTEM_PROMPTS_BY_LANGUAGE.get(language)
+    if system_prompt is None:
+        raise ValueError(f"unsupported language: {language}")
+
+    model_name = model_name.strip()
+    if not model_name:
+        raise ValueError("model name cannot be empty")
 
     try:
         response = ollama.chat(
-            model=model,
+            model=model_name,
             messages=[
-                {"role": "system", "content": ANALYZE_PROMPT[lang]},
-                {"role": "user", "content": user_prompt},
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt_text},
             ],
             think=False,
             format="json",
         )
-    except ollama.ResponseError as err:
-        raise RuntimeError(f"ollama error ({model}): {err.error}") from err
+    except ollama.ResponseError as exc:
+        raise RuntimeError(f"ollama error ({model_name}): {exc.error}") from exc
 
     content = response.message.content
-    if content is None:
-        content = ""
+    if not content or not content.strip():
+        raise ValueError("model returned an empty response")
 
     try:
-        return AnalysisResult.model_validate_json(content)
-    except ValidationError as err:
-        raise ValueError(f"{model}: invalid analysis response") from err
+        return OutputSchema.model_validate_json(content)
+    except ValidationError as exc:
+        raise ValueError("model response failed schema validation") from exc
