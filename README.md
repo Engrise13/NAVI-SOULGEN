@@ -1,4 +1,4 @@
-# navi soulgen
+# NAVI SOULGEN
 
 <p align="left">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
