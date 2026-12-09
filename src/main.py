@@ -6,9 +6,7 @@ from rich.prompt import Confirm, Prompt
 
 from logic import analyze, generate, parse_token
 from model_data import RULES_BY_LANGUAGE
-from output import persona_output, print_banner
-
-console = Console()
+from output import print_analysis, print_banner
 
 LANGUAGE_CODES = [language.upper() for language in RULES_BY_LANGUAGE]
 TRAIT_LEVELS = ["1", "2", "3", "4", "5"]
@@ -37,6 +35,8 @@ CALIBRATION_HELP = (
     "[bold red]5 (extreme)[/]: absolute maximum, peak intensity"
 )
 
+console = Console()
+
 
 def copy_to_clipboard(text: str, label: str) -> None:
     pyperclip.copy(text)
@@ -44,7 +44,7 @@ def copy_to_clipboard(text: str, label: str) -> None:
 
 
 def handle_inspect() -> None:
-    token = Prompt.ask("[bold green]enter token[/]")
+    token = Prompt.ask("[bold green]enter token[/]", console=console)
     profile = parse_token(token)
     if profile is None:
         console.print(
@@ -59,6 +59,7 @@ def handle_inspect() -> None:
 
     choice = Prompt.ask(
         "[bold green]select an option[/]",
+        console=console,
         choices=["analyze", "prompt"],
         default="analyze",
     )
@@ -67,25 +68,29 @@ def handle_inspect() -> None:
         copy_to_clipboard(prompt_text, "prompt")
         return
 
-    model_name = Prompt.ask("[bold green]model[/]", default="qwen3.5:4b")
+    model_name = Prompt.ask(
+        "[bold green]model[/]", console=console, default="qwen3.5:4b"
+    )
     with console.status("[bold green]analyzing personality...[/]", spinner="aesthetic"):
         result = analyze(
             model_name=model_name,
             language=language,
             prompt_text=prompt_text,
         )
-    persona_output(console, result, language)
+    print_analysis(console, result, language)
 
-    if Confirm.ask("[bold green]copy prompt to clipboard[/]"):
+    if Confirm.ask("[bold green]copy prompt to clipboard[/]", console=console):
         copy_to_clipboard(prompt_text, "prompt")
 
 
 def handle_calibrate() -> None:
     language_code = Prompt.ask(
-        "[bold green]language[/]", choices=LANGUAGE_CODES, default="EN"
+        "[bold green]language[/]", console=console, choices=LANGUAGE_CODES, default="EN"
     )
     language = language_code.lower()
-    is_random = Confirm.ask("[bold green]random token generation[/]", default=False)
+    is_random = Confirm.ask(
+        "[bold green]random token generation[/]", console=console, default=False
+    )
     if not is_random:
         console.print(CALIBRATION_HELP)
 
@@ -99,6 +104,7 @@ def handle_calibrate() -> None:
                 description = TRAIT_DESCRIPTIONS[trait]
                 level = Prompt.ask(
                     f"[bold green]{trait} ({description})[/]",
+                    console=console,
                     choices=TRAIT_LEVELS,
                     default="3",
                 )
@@ -111,6 +117,7 @@ def handle_calibrate() -> None:
     console.print(f"[bold green]your token is:[/] {token}")
     clipboard_choice = Prompt.ask(
         "[bold green]copy to clipboard[/]",
+        console=console,
         choices=["prompt", "token", "none"],
         default="prompt",
     )
@@ -129,25 +136,28 @@ def main() -> None:
     }
 
     while True:
-        try:
-            action = Prompt.ask(
-                "[bold green]choose action[/]",
-                choices=[*actions, "quit"],
-                default="calibrate",
-            )
-            if action == "quit":
-                console.print("[red]quit![/]")
-                break
-            actions[action]()
+        action = Prompt.ask(
+            "[bold green]choose action[/]",
+            console=console,
+            choices=[*actions, "quit"],
+            default="calibrate",
+        )
+        if action == "quit":
+            console.print("[red]quit![/]")
+            return
 
+        try:
+            actions[action]()
         except EOFError:
-            break
-        except KeyboardInterrupt:
-            console.print("\n[bold red]quit![/]")
-            break
+            raise
         except Exception as error:  # noqa: BLE001
             console.print(str(error), style="red", markup=False, highlight=False)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except EOFError:
+        pass
+    except KeyboardInterrupt:
+        console.print("\n[bold red]quit![/]")

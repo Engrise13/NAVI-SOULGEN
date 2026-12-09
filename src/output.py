@@ -33,7 +33,7 @@ def print_banner(console: Console) -> None:
     console.print(banner)
 
 
-def persona_output(console: Console, result: OutputSchema, language: str) -> None:
+def print_analysis(console: Console, result: OutputSchema, language: str) -> None:
     if language == "en":
         vibe_label, strength_label, weakness_label = "vibe", "strength", "weakness"
     else:
