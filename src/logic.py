@@ -1,12 +1,30 @@
+import random
 import re
 from collections.abc import Sequence
 
 import ollama
 from pydantic import ValidationError
 
-from model_data import RULES_BY_LANGUAGE, SYSTEM_PROMPTS_BY_LANGUAGE, OutputSchema
+from data import (
+    RULES_BY_LANGUAGE,
+    SYSTEM_PROMPTS_BY_LANGUAGE,
+    TRAIT_LEVELS,
+    OutputSchema,
+)
 
 TOKEN_PATTERN = re.compile(r"NAVI-([A-Z]{2})-([1-5]{4})-([1-5]{4})-([1-5]{4})")
+
+
+def random_groups(language: str) -> list[str]:
+    groups = []
+    for rules in RULES_BY_LANGUAGE[language]:
+        levels = random.choices(TRAIT_LEVELS, k=len(rules))
+        groups.append("".join(levels))
+    return groups
+
+
+def make_token(language: str, groups: list[str]) -> str:
+    return "-".join(["NAVI", language.upper(), *groups])
 
 
 def parse_token(token: str) -> tuple[str, str, str, str] | None:

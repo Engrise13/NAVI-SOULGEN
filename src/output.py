@@ -1,9 +1,10 @@
+import pyperclip
 from pyfiglet import Figlet
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 
-from model_data import OutputSchema
+from data import ANALYSIS_LABELS, LANGUAGE_CODES, OutputSchema
 
 APP_NAME = "NAVI SOULGEN"
 
@@ -33,16 +34,36 @@ def print_banner(console: Console) -> None:
     console.print(banner)
 
 
-def print_analysis(console: Console, result: OutputSchema, language: str) -> None:
-    if language == "en":
-        vibe_label, strength_label, weakness_label = "vibe", "strength", "weakness"
-    else:
-        vibe_label, strength_label, weakness_label = (
-            "вайб",
-            "сильная сторона",
-            "слабая сторона",
-        )
+def print_calibration_help(console: Console) -> None:
+    console.print(
+        "[bold magenta]calibration levels:[/]\n"
+        "[bold cyan]1 (minimal)[/]: barely present, near-zero trace\n"
+        "[bold green]2 (low)[/]: subtle, restrained, understated presence\n"
+        "[bold yellow]3 (moderate)[/]: balanced, natural baseline level\n"
+        "[bold dark_orange]4 (high)[/]: strong, prominent, dominant trait\n"
+        "[bold red]5 (extreme)[/]: absolute maximum, peak intensity"
+    )
 
+
+def print_token(console: Console, token: str) -> None:
+    console.print(f"[bold green]your token is:[/] {token}")
+
+
+def print_invalid_token(console: Console) -> None:
+    console.print(
+        "[bold red]invalid token. expected: "
+        f"NAVI-({'/'.join(LANGUAGE_CODES)})-XXXX-XXXX-XXXX "
+        "(digits 1–5)[/]"
+    )
+
+
+def copy_to_clipboard(console: Console, text: str, label: str) -> None:
+    pyperclip.copy(text)
+    console.print(f"[bold green]{label} copied to clipboard![/]")
+
+
+def print_analysis(console: Console, result: OutputSchema, language: str) -> None:
+    vibe_label, strength_label, weakness_label = ANALYSIS_LABELS[language]
     result_text = (
         f"\n• [bold green]{vibe_label}:[/] {escape(result.vibe)}"
         f"\n• [bold green]{strength_label}:[/] {escape(result.strength)}"

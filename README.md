@@ -33,4 +33,11 @@ for `analyze`, start [ollama](https://ollama.com/) and pull the default model wi
 - token generation and prompt reconstruction run without ollama.
 - persona analysis uses ollama's JSON mode. pydantic validates the response, and rich displays the archetype, vibe, strength, and weakness.
 
+## structure
+
+- [`main.py`](src/main.py) reads the choices for `calibrate` and `inspect`.
+- [`logic.py`](src/logic.py) builds and parses tokens, reconstructs prompts and requests persona analysis.
+- [`data.py`](src/data.py) defines the traits, language rules, model prompts and response schema. the trait order in each rule group determines the digit positions in existing tokens.
+- [`output.py`](src/output.py) renders the banner, calibration help and results, and copies the selected text to the clipboard.
+
 [MIT license](LICENSE)

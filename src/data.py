@@ -2,6 +2,29 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
+DEFAULT_MODEL = "qwen3.5:4b"
+TRAIT_LEVELS = ["1", "2", "3", "4", "5"]
+
+ANALYSIS_LABELS = {
+    "en": ("vibe", "strength", "weakness"),
+    "ru": ("вайб", "сильная сторона", "слабая сторона"),
+}
+
+TRAIT_DESCRIPTIONS = {
+    "warmth": "empathy and emotional involvement",
+    "sharpness": "degree of sarcasm and irony",
+    "chaos": "non-linear thinking and associative leaps",
+    "ego": "level of confidence and conversational dominance",
+    "verbosity": "text length and depth of detail",
+    "formality": "speech register from slang to legalese",
+    "expressiveness": "emotional intensity and tonal vividness",
+    "pedantry": "precision of terms and attention to detail",
+    "proactivity": "initiative and tendency to ask follow-ups",
+    "caution": "focus on risks, pitfalls, and safety",
+    "metaphor": "use of analogies, imagery, and allegories",
+    "skepticism": "critical scrutiny of premises and contradictions",
+}
+
 NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
@@ -219,3 +242,4 @@ RULES_BY_LANGUAGE = {
     "en": (SOUL_RULES_EN, SPEECH_RULES_EN, MIND_RULES_EN),
     "ru": (SOUL_RULES_RU, SPEECH_RULES_RU, MIND_RULES_RU),
 }
+LANGUAGE_CODES = [language.upper() for language in RULES_BY_LANGUAGE]
