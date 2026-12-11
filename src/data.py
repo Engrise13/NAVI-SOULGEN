@@ -5,11 +5,6 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 DEFAULT_MODEL = "qwen3.5:4b"
 TRAIT_LEVELS = ["1", "2", "3", "4", "5"]
 
-ANALYSIS_LABELS = {
-    "en": ("vibe", "strength", "weakness"),
-    "ru": ("вайб", "сильная сторона", "слабая сторона"),
-}
-
 TRAIT_DESCRIPTIONS = {
     "warmth": "empathy and emotional involvement",
     "sharpness": "degree of sarcasm and irony",
@@ -36,6 +31,11 @@ class OutputSchema(BaseModel):
     strength: NonEmptyText
     weakness: NonEmptyText
 
+
+ANALYSIS_LABELS = {
+    "en": ("vibe", "strength", "weakness"),
+    "ru": ("вайб", "сильная сторона", "слабая сторона"),
+}
 
 SYSTEM_PROMPTS_BY_LANGUAGE = {
     "ru": """Ты анализатор промптов. Оцени заданный системный промпт личности ИИ и ответь СТРОГО в формате JSON без markdown-оберток и лишнего текста.
@@ -238,6 +238,7 @@ MIND_RULES_EN = {
     },
 }
 
+# group and trait order determine digit positions in existing tokens
 RULES_BY_LANGUAGE = {
     "en": (SOUL_RULES_EN, SPEECH_RULES_EN, MIND_RULES_EN),
     "ru": (SOUL_RULES_RU, SPEECH_RULES_RU, MIND_RULES_RU),

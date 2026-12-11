@@ -30,8 +30,7 @@ def print_banner(console: Console) -> None:
         "- [bold green]speech[/]     delivery style and phrasing\n"
         "- [bold green]mind[/]       logic, reasoning, and initiative\n"
     )
-    banner = Panel(start_text, title=f"{APP_NAME} v1.0", border_style="bold green")
-    console.print(banner)
+    console.print(Panel(start_text, title=f"{APP_NAME} v1.0", border_style="bold green"))
 
 
 def print_calibration_help(console: Console) -> None:
@@ -63,13 +62,12 @@ def copy_to_clipboard(console: Console, text: str, label: str) -> None:
 
 
 def print_analysis(console: Console, result: OutputSchema, language: str) -> None:
-    vibe_label, strength_label, weakness_label = ANALYSIS_LABELS[language]
-    result_text = (
-        f"\n• [bold green]{vibe_label}:[/] {escape(result.vibe)}"
-        f"\n• [bold green]{strength_label}:[/] {escape(result.strength)}"
-        f"\n• [bold green]{weakness_label}:[/] {escape(result.weakness)}\n"
+    values = (result.vibe, result.strength, result.weakness)
+    lines = []
+    for label, value in zip(ANALYSIS_LABELS[language], values, strict=True):
+        lines.append(f"• [bold green]{label}:[/] {escape(value)}")
+
+    result_text = "\n".join(lines)
+    console.print(
+        Panel(f"\n{result_text}\n", title=escape(result.archetype), border_style="bold green")
     )
-    analysis_panel = Panel(
-        result_text, title=escape(result.archetype), border_style="bold green"
-    )
-    console.print(analysis_panel)

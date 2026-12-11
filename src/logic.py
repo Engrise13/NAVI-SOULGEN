@@ -17,14 +17,14 @@ TOKEN_PATTERN = re.compile(r"NAVI-([A-Z]{2})-([1-5]{4})-([1-5]{4})-([1-5]{4})")
 
 def random_groups(language: str) -> list[str]:
     groups = []
-    for rules in RULES_BY_LANGUAGE[language]:
-        levels = random.choices(TRAIT_LEVELS, k=len(rules))
+    for group_rules in RULES_BY_LANGUAGE[language]:
+        levels = random.choices(TRAIT_LEVELS, k=len(group_rules))
         groups.append("".join(levels))
     return groups
 
 
 def make_token(language: str, groups: list[str]) -> str:
-    return "-".join(["NAVI", language.upper(), *groups])
+    return "-".join(("NAVI", language.upper(), *groups))
 
 
 def parse_token(token: str) -> tuple[str, str, str, str] | None:
@@ -50,15 +50,12 @@ def generate(
     if rule_groups is None:
         raise ValueError(f"unsupported language: {language}")
 
+    token_groups = (soul, speech, mind)
     instructions = []
-    # each token group follows the order of traits in its rule dictionary
-    for group_rules, selected_levels in zip(
-        rule_groups, (soul, speech, mind), strict=True
-    ):
-        for phrases_by_level, selected_level in zip(
-            group_rules.values(), selected_levels, strict=True
-        ):
-            instructions.append(phrases_by_level[selected_level])
+    # digit positions follow the order of traits in each rule dictionary
+    for rules, levels in zip(rule_groups, token_groups, strict=True):
+        for phrases, level in zip(rules.values(), levels, strict=True):
+            instructions.append(phrases[level])
     return "\n".join(instructions)
 
 
@@ -84,8 +81,8 @@ def analyze(model_name: str, language: str, prompt_text: str) -> OutputSchema:
     except ollama.ResponseError as exc:
         raise RuntimeError(f"ollama error ({model_name}): {exc.error}") from exc
 
-    content = response.message.content
-    if not content or not content.strip():
+    content = response.message.content or ""
+    if not content.strip():
         raise ValueError("model returned an empty response")
 
     try:

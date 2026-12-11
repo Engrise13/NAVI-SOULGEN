@@ -8,6 +8,12 @@ import output
 console = Console()
 
 
+def ask_choice(label: str, choices: list[str], default: str) -> str:
+    return Prompt.ask(
+        f"[bold green]{label}[/]", console=console, choices=choices, default=default
+    )
+
+
 def handle_inspect() -> None:
     token = Prompt.ask("[bold green]enter token[/]", console=console)
     profile = logic.parse_token(token)
@@ -15,17 +21,10 @@ def handle_inspect() -> None:
         output.print_invalid_token(console)
         return
 
-    language, soul, speech, mind = profile
-    prompt_text = logic.generate(soul, speech, mind, language)
+    language, *groups = profile
+    prompt_text = logic.generate(*groups, language=language)
 
-    choice = Prompt.ask(
-        "[bold green]select an option[/]",
-        console=console,
-        choices=["analyze", "prompt"],
-        default="analyze",
-    )
-
-    if choice == "prompt":
+    if ask_choice("select an option", ["analyze", "prompt"], "analyze") == "prompt":
         output.copy_to_clipboard(console, prompt_text, "prompt")
         return
 
@@ -51,44 +50,26 @@ def ask_groups(language: str) -> list[str]:
         levels = []
         for trait in rules:
             description = data.TRAIT_DESCRIPTIONS[trait]
-            level = Prompt.ask(
-                f"[bold green]{trait} ({description})[/]",
-                console=console,
-                choices=data.TRAIT_LEVELS,
-                default="3",
-            )
+            level = ask_choice(f"{trait} ({description})", data.TRAIT_LEVELS, "3")
             levels.append(level)
         groups.append("".join(levels))
     return groups
 
 
 def handle_calibrate() -> None:
-    language_code = Prompt.ask(
-        "[bold green]language[/]",
-        console=console,
-        choices=data.LANGUAGE_CODES,
-        default="EN",
-    )
-    language = language_code.lower()
-    is_random = Confirm.ask(
-        "[bold green]random token generation[/]", console=console, default=False
-    )
-    if is_random:
+    language = ask_choice("language", data.LANGUAGE_CODES, "EN").lower()
+    if Confirm.ask("[bold green]random token generation[/]", console=console, default=False):
         groups = logic.random_groups(language)
     else:
         groups = ask_groups(language)
 
     token = logic.make_token(language, groups)
     output.print_token(console, token)
-    clipboard_choice = Prompt.ask(
-        "[bold green]copy to clipboard[/]",
-        console=console,
-        choices=["prompt", "token", "none"],
-        default="prompt",
+    clipboard_choice = ask_choice(
+        "copy to clipboard", ["prompt", "token", "none"], "prompt"
     )
     if clipboard_choice == "prompt":
-        soul, speech, mind = groups
-        prompt_text = logic.generate(soul, speech, mind, language)
+        prompt_text = logic.generate(*groups, language=language)
         output.copy_to_clipboard(console, prompt_text, "prompt")
     elif clipboard_choice == "token":
         output.copy_to_clipboard(console, token, "token")
@@ -102,12 +83,7 @@ def main() -> None:
     }
 
     while True:
-        action = Prompt.ask(
-            "[bold green]choose action[/]",
-            console=console,
-            choices=[*actions, "quit"],
-            default="calibrate",
-        )
+        action = ask_choice("choose action", [*actions, "quit"], "calibrate")
         if action == "quit":
             console.print("[red]quit![/]")
             return
