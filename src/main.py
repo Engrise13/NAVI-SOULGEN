@@ -24,23 +24,22 @@ def handle_inspect() -> None:
     language, *groups = profile
     prompt_text = logic.generate(*groups, language=language)
 
-    if ask_choice("select an option", ["analyze", "prompt"], "analyze") == "prompt":
-        output.copy_to_clipboard(console, prompt_text, "prompt")
-        return
-
-    model_name = Prompt.ask(
-        "[bold green]model[/]", console=console, default=data.DEFAULT_MODEL
-    )
-    with console.status("[bold green]analyzing personality...[/]", spinner="aesthetic"):
-        result = logic.analyze(
-            model_name=model_name,
-            language=language,
-            prompt_text=prompt_text,
+    if ask_choice("select an option", ["analyze", "prompt"], "analyze") == "analyze":
+        model_name = Prompt.ask(
+            "[bold green]model[/]", console=console, default=data.DEFAULT_MODEL
         )
-    output.print_analysis(console, result, language)
+        with console.status("[bold green]analyzing personality...[/]", spinner="aesthetic"):
+            result = logic.analyze(
+                model_name=model_name,
+                language=language,
+                prompt_text=prompt_text,
+            )
+        output.print_analysis(console, result, language)
 
-    if Confirm.ask("[bold green]copy prompt to clipboard[/]", console=console):
-        output.copy_to_clipboard(console, prompt_text, "prompt")
+        if not Confirm.ask("[bold green]copy prompt to clipboard[/]", console=console):
+            return
+
+    output.copy_to_clipboard(console, prompt_text, "prompt")
 
 
 def ask_groups(language: str) -> list[str]:

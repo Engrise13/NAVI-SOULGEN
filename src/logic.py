@@ -83,8 +83,8 @@ def analyze(model_name: str, language: str, prompt_text: str) -> OutputSchema:
     except ollama.ResponseError as exc:
         raise RuntimeError(f"ollama error ({model_name}): {exc.error}") from exc
 
-    content = response.message.content or ""
-    if not content.strip():
+    content = response.message.content
+    if not content or not content.strip():
         raise ValueError("model returned an empty response")
 
     try:
