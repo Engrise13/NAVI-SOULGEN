@@ -23,7 +23,7 @@ python src/main.py
 ```
 
 - `calibrate` sets the traits manually or generates a random profile. choose whether to copy the token or its prompt.
-- `inspect` accepts an existing token. choose `prompt` to copy the reconstructed prompt or `analyze` to view the persona analysis.
+- `inspect` accepts an existing token. choose `prompt` to get the reconstructed prompt or `analyze` to view the persona analysis.
 
 for `analyze`, start [ollama](https://ollama.com/) and pull the default model with `ollama pull qwen3.5:4b`.
 
@@ -31,13 +31,14 @@ for `analyze`, start [ollama](https://ollama.com/) and pull the default model wi
 
 - tokens use `EN` or `RU` and three groups of four trait levels, each from `1` to `5`.
 - token generation and prompt reconstruction run without ollama.
-- persona analysis uses ollama's JSON mode. pydantic validates the response, and rich displays the archetype, vibe, strength, and weakness.
+- if copying a prompt to the clipboard fails, the app prints it in the terminal.
+- persona analysis uses ollama's JSON mode with `temperature=0.2`. pydantic validates the response, and rich displays the archetype, vibe, strength, and weakness.
 
 ## structure
 
 - [`main.py`](src/main.py) reads the choices for `calibrate` and `inspect`.
 - [`logic.py`](src/logic.py) builds and parses tokens, reconstructs prompts and requests persona analysis.
-- [`data.py`](src/data.py) defines the traits, language rules, model prompts and response schema. the trait order in each rule group determines the digit positions in existing tokens.
-- [`output.py`](src/output.py) renders the banner, calibration help and results, and copies the selected text to the clipboard.
+- [`data.py`](src/data.py) defines the traits, language rules, request temperature, model prompts and response schema. the trait order in each rule group determines the digit positions in existing tokens.
+- [`output.py`](src/output.py) renders the banner, calibration help and results, and handles clipboard output.
 
 [MIT license](LICENSE)

@@ -3,6 +3,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 DEFAULT_MODEL = "qwen3.5:4b"
+ANALYSIS_TEMPERATURE = 0.2
 TRAIT_LEVELS = ["1", "2", "3", "4", "5"]
 
 TRAIT_DESCRIPTIONS = {

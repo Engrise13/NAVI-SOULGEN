@@ -3,6 +3,7 @@ from pyfiglet import Figlet
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
+from rich.text import Text
 
 from data import ANALYSIS_LABELS, LANGUAGE_CODES, OutputSchema
 
@@ -57,8 +58,20 @@ def print_invalid_token(console: Console) -> None:
 
 
 def copy_to_clipboard(console: Console, text: str, label: str) -> None:
-    pyperclip.copy(text)
-    console.print(f"[bold green]{label} copied to clipboard![/]")
+    try:
+        pyperclip.copy(text)
+        # some clipboard backends ignore failures from the copy command
+        copied = pyperclip.paste() == text
+    except Exception:  # noqa: BLE001
+        copied = False
+
+    if copied:
+        console.print(f"[bold green]{label} copied to clipboard![/]")
+        return
+
+    console.print(f"could not copy {label} to clipboard", style="red")
+    if label == "prompt":
+        console.print(Text(text), soft_wrap=True)
 
 
 def print_analysis(console: Console, result: OutputSchema, language: str) -> None:

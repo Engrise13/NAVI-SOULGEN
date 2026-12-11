@@ -6,6 +6,7 @@ import ollama
 from pydantic import ValidationError
 
 from data import (
+    ANALYSIS_TEMPERATURE,
     RULES_BY_LANGUAGE,
     SYSTEM_PROMPTS_BY_LANGUAGE,
     TRAIT_LEVELS,
@@ -77,6 +78,7 @@ def analyze(model_name: str, language: str, prompt_text: str) -> OutputSchema:
             ],
             think=False,
             format="json",
+            options={"temperature": ANALYSIS_TEMPERATURE},
         )
     except ollama.ResponseError as exc:
         raise RuntimeError(f"ollama error ({model_name}): {exc.error}") from exc
