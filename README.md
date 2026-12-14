@@ -36,9 +36,9 @@ for `analyze`, start [ollama](https://ollama.com/) and pull the default model wi
 
 ## structure
 
-- [`main.py`](src/main.py) reads the choices for `calibrate` and `inspect`.
+- [`main.py`](src/main.py) routes the menu choices for `calibrate` and `inspect`.
 - [`logic.py`](src/logic.py) builds and parses tokens, reconstructs prompts and requests persona analysis.
 - [`data.py`](src/data.py) defines the traits, language rules, request temperature, model prompts and response schema. the trait order in each rule group determines the digit positions in existing tokens.
-- [`output.py`](src/output.py) renders the banner, calibration help and results, and handles clipboard output.
+- [`output.py`](src/output.py) prompts for trait levels, renders results and handles clipboard output.
 
 [MIT license](LICENSE)

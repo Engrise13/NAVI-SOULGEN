@@ -4,9 +4,14 @@ from collections.abc import Sequence
 
 import ollama
 from pydantic import ValidationError
+from rich.console import Console
+from rich.prompt import Confirm, Prompt
 
+import output
 from data import (
     ANALYSIS_TEMPERATURE,
+    DEFAULT_MODEL,
+    LANGUAGE_CODES,
     RULES_BY_LANGUAGE,
     SYSTEM_PROMPTS_BY_LANGUAGE,
     TRAIT_LEVELS,
@@ -91,3 +96,57 @@ def analyze(model_name: str, language: str, prompt_text: str) -> OutputSchema:
         return OutputSchema.model_validate_json(content)
     except ValidationError as exc:
         raise ValueError("model response failed schema validation") from exc
+
+
+def handle_inspect(console: Console) -> None:
+    token = Prompt.ask("[bold green]enter token[/]", console=console)
+    profile = parse_token(token)
+    if profile is None:
+        output.print_invalid_token(console)
+        return
+
+    language, *groups = profile
+    prompt_text = generate(*groups, language=language)
+
+    action = output.ask_choice(
+        console, "select an option", ["analyze", "prompt"], "analyze"
+    )
+    if action == "analyze":
+        model_name = Prompt.ask(
+            "[bold green]model[/]", console=console, default=DEFAULT_MODEL
+        )
+        with console.status(
+            "[bold green]analyzing personality...[/]", spinner="aesthetic"
+        ):
+            result = analyze(
+                model_name=model_name,
+                language=language,
+                prompt_text=prompt_text,
+            )
+        output.print_analysis(console, result, language)
+
+        if not Confirm.ask("[bold green]copy prompt to clipboard[/]", console=console):
+            return
+
+    output.copy_to_clipboard(console, prompt_text, "prompt")
+
+
+def handle_calibrate(console: Console) -> None:
+    language = output.ask_choice(console, "language", LANGUAGE_CODES, "EN").lower()
+    if Confirm.ask(
+        "[bold green]random token generation[/]", console=console, default=False
+    ):
+        groups = random_groups(language)
+    else:
+        groups = output.ask_groups(console, language)
+
+    token = make_token(language, groups)
+    output.print_token(console, token)
+    clipboard_choice = output.ask_choice(
+        console, "copy to clipboard", ["prompt", "token", "none"], "prompt"
+    )
+    if clipboard_choice == "prompt":
+        prompt_text = generate(*groups, language=language)
+        output.copy_to_clipboard(console, prompt_text, "prompt")
+    elif clipboard_choice == "token":
+        output.copy_to_clipboard(console, token, "token")
