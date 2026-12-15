@@ -13,6 +13,12 @@ a terminal tool that turns 12 personality traits into an english or russian syst
 
 ![NAVI SOULGEN terminal interface](showcase.png)
 
+## motivation
+
+NAVI SOULGEN combines adjustable personality traits into distinct system prompts for AI personas.
+
+a compact token stores the language and trait levels. anyone with the token can decode it locally to reconstruct the same prompt.
+
 ## quick start
 
 requires python 3.10+.
