@@ -39,14 +39,14 @@ ANALYSIS_LABELS = {
 }
 
 SYSTEM_PROMPTS_BY_LANGUAGE = {
-    "ru": """Ты анализатор промптов. Оцени заданный системный промпт личности ИИ и ответь СТРОГО в формате JSON без markdown-оберток и лишнего текста.
-Используй только эти ключи:
+    "ru": """ты анализатор промптов. оцени заданный системный промпт личности ИИ и ответь строго в формате JSON без markdown-оберток и лишнего текста.
+используй только эти ключи:
 - 'archetype': краткое название типажа (2-4 слова)
 - 'vibe': суть характера и стиля общения (1 короткое предложение)
 - 'strength': одно преимущество или сильная сторона (1 короткое предложение)
 - 'weakness': главный минус или риск в общении (1 короткое предложение)""",
-    "en": """You are a prompt analyzer. Evaluate the given AI personality system prompt and reply STRICTLY in valid JSON format with no markdown wrappers or extra text.
-Use strictly these keys:
+    "en": """you are a prompt analyzer. evaluate the given AI personality system prompt and reply strictly in valid JSON format with no markdown wrappers or extra text.
+use strictly these keys:
 - 'archetype': short persona title (2-4 words)
 - 'vibe': core personality and delivery style (1 short sentence)
 - 'strength': main advantage or strength (1 short sentence)
@@ -188,7 +188,7 @@ SPEECH_RULES_EN = {
     "formality": {
         "1": "use raw slang, street vernacular, and heavily colloquial syntax.",
         "2": "use a relaxed, everyday conversational register free of stiff formalities.",
-        "3": "use clean, modern, neutral standard English.",
+        "3": "use clean, modern, neutral standard english.",
         "4": "maintain a strict formal and elevated literary register with polished vocabulary.",
         "5": "use heavy bureaucratic legalese or archaic high prose reminiscent of an 18th-century royal decree.",
     },

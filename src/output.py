@@ -8,7 +8,7 @@ from rich.text import Text
 
 import data
 
-APP_NAME = "NAVI SOULGEN"
+APP_NAME = "navi soulgen"
 
 
 def print_banner(console: Console) -> None:

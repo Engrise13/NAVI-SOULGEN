@@ -1,21 +1,21 @@
-# NAVI SOULGEN
+# navi soulgen
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
-  <img src="https://img.shields.io/badge/Ollama-Local_LLM-000000?style=flat-square&logo=ollama&logoColor=white" alt="ollama" />
-  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
-  <img src="https://img.shields.io/badge/Rich-CLI-00D26A?style=flat-square" alt="rich" />
-  <img src="https://img.shields.io/badge/PyFiglet-ASCII-FF6F00?style=flat-square" alt="pyfiglet" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="license" />
+  <img src="https://img.shields.io/badge/python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="python" />
+  <img src="https://img.shields.io/badge/ollama-local_LLM-000000?style=flat-square&logo=ollama&logoColor=white" alt="ollama" />
+  <img src="https://img.shields.io/badge/pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="pydantic" />
+  <img src="https://img.shields.io/badge/rich-CLI-00D26A?style=flat-square" alt="rich" />
+  <img src="https://img.shields.io/badge/pyfiglet-ASCII-FF6F00?style=flat-square" alt="pyfiglet" />
+  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="license" />
 </p>
 
 a terminal tool that turns 12 personality traits into an english or russian system prompt. share a profile as a token like `NAVI-EN-3333-3333-3333` and use it to reconstruct the same prompt.
 
-![NAVI SOULGEN terminal interface](showcase.png)
+![navi soulgen terminal interface](showcase.png)
 
 ## motivation
 
-NAVI SOULGEN combines adjustable personality traits into distinct system prompts for AI personas.
+navi soulgen combines adjustable personality traits into distinct system prompts for AI personas.
 
 a compact token stores the language and trait levels. anyone with the token can decode it locally to reconstruct the same prompt.
 
