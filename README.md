@@ -31,6 +31,8 @@ python src/main.py
 - `calibrate` sets the traits manually or generates a random profile. choose whether to copy the token or its prompt.
 - `inspect` accepts an existing token. choose `prompt` to get the reconstructed prompt or `analyze` to view the persona analysis.
 
+try a profile from [`sample_tokens.md`](sample_tokens.md) with `inspect`.
+
 for `analyze`, start [ollama](https://ollama.com/) and pull the default model with `ollama pull qwen3.5:4b`.
 
 ## behavior
