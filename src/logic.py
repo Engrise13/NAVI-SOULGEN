@@ -53,7 +53,6 @@ def generate(
 
     token_groups = (soul, speech, mind)
     instructions = []
-    # digit positions follow the order of traits in each rule dictionary
     for rules, levels in zip(rule_groups, token_groups, strict=True):
         for phrases, level in zip(rules.values(), levels, strict=True):
             instructions.append(phrases[level])

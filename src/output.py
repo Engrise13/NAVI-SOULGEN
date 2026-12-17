@@ -14,7 +14,7 @@ APP_NAME = "navi soulgen"
 def print_banner(console: Console) -> None:
     console.clear()
     header = f"{APP_NAME}\n"
-    # the panel uses two columns on each side for its border and padding
+    # reserve panel borders and padding
     available_width = console.width - 4
     for font in ("ansi_shadow", "standard"):
         art = Figlet(font=font, width=100).renderText(APP_NAME)
@@ -84,7 +84,7 @@ def print_invalid_token(console: Console) -> None:
 def copy_to_clipboard(console: Console, text: str, label: str) -> None:
     try:
         pyperclip.copy(text)
-        # some clipboard backends ignore failures from the copy command
+        # some backends silently fail to copy
         copied = pyperclip.paste() == text
     except Exception:  # noqa: BLE001
         copied = False

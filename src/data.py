@@ -239,7 +239,7 @@ MIND_RULES_EN = {
     },
 }
 
-# group and trait order determine digit positions in existing tokens
+# reordering traits changes existing tokens
 RULES_BY_LANGUAGE = {
     "en": (SOUL_RULES_EN, SPEECH_RULES_EN, MIND_RULES_EN),
     "ru": (SOUL_RULES_RU, SPEECH_RULES_RU, MIND_RULES_RU),
